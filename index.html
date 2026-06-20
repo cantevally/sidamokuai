@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, viewport-fit=cover">
+    <title>行测速算训练</title>
+    <style>
+        :root {
+            --bg: #f5f0eb;
+            --card: #ffffff;
+            --primary: #4a6fa5;
+            --primary-dark: #3b5a8c;
+            --accent: #e8815e;
+            --text: #2c3e50;
+            --text-light: #5a6c7d;
+            --border: #e0d9d0;
+            --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --font-mono: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', monospace;
+            --danger: #d94a4a;
+            --success: #3a9d6a;
+            --key-bg: #f8f6f3;
+            --key-active: #e8e4dd;
+            --option-bg: #f8f6f3;
+            --option-selected: #dce6f5;
+            --option-correct: #d4edda;
+            --option-wrong: #fce4e4;
+            --gold: #c8963e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 460px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: var(--bg);
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 顶部导航栏 */
+        .nav-bar {
+            background: var(--card);
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 8px rgba(0, 0, 0, 0.04);
+            min-height: 56px;
+        }
+        .nav-bar .back-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            background: var(--card);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            flex-shrink: 0;
+            transition: all 0.15s;
+        }
+        .nav-bar .back-btn:active {
+            background: #f0ece6;
+            transform: scale(0.94);
+        }
+        .nav-bar .title {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .nav-bar .timer-badge {
+            margin-left: auto;
+            background: #fef9f0;
+            border: 1.5px solid #e8d5b0;
+            color: var(--gold);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            font-family: var(--font-mono);
+            white-space: nowrap;
+            flex-shrink: 0;
+            letter-spacing: 0.02em;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-bottom: 30px;
+        }
+
+        /* 首页卡片 */
+        .home-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px;
+            padding: 8px 0;
+        }
+        .module-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 22px 16px 18px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            border: 1.5px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .module-card:active {
+            transform: scale(0.96);
+            border-color: var(--primary);
+            box-shadow: 0 4px 20px rgba(74, 111, 165, 0.15);
+        }
+        .module-card .icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .module-card .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: 0.02em;
+        }
+        .module-card .card-subtitle {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 3px;
+        }
+        .module-card.card-1 {
+            border-left: 4px solid #6c8cc7;
+        }
+        .module-card.card-2 {
+            border-left: 4px solid #7eb8a0;
+        }
+        .module-card.card-3 {
+            border-left: 4px solid #d4a76a;
+        }
+        .module-card.card-4 {
+            border-left: 4px solid #c77d7d;
+        }
+
+        /* 设置面板 */
+        .settings-panel {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px 18px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .settings-panel h3 {
+            font-size: 16px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        .count-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .count-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 22px;
+            border: 2px solid var(--border);
+            background: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: var(--text);
+        }
+        .count-btn:active,
+        .count-btn.selected {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            transform: scale(0.93);
+        }
+        .count-btn.selected {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            box-shadow: 0 2px 8px rgba(58, 90, 140, 0.3);
+        }
+        .custom-count-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .custom-count-input {
+            width: 70px;
+            height: 42px;
+            border-radius: 21px;
+            border: 2px solid var(--border);
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            background: #fafaf8;
+            color: var(--text);
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .start-btn {
+            display: inline-block;
+            padding: 12px 40px;
+            border-radius: 25px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            letter-spacing: 0.04em;
+            transition: all 0.2s;
+            box-shadow: 0 4px 14px rgba(232, 129, 94, 0.3);
+        }
+        .start-btn:active {
+            transform: scale(0.94);
+            box-shadow: 0 2px 8px rgba(232, 129, 94, 0.4);
+            background: #d47451;
+        }
+
+        /* 答题区 */
+        .question-area {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px 16px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            word-break: break-all;
+        }
+        .question-label {
+            font-size: 12px;
+            color: var(--text-light);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .question-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: 0.02em;
+            line-height: 1.4;
+        }
+        .question-text .highlight {
+            color: var(--accent);
+            border-bottom: 3px dashed var(--accent);
+            padding: 0 4px;
+            display: inline-block;
+            min-width: 50px;
+        }
+        .answer-display {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            min-height: 40px;
+            letter-spacing: 0.04em;
+            font-family: var(--font-mono);
+            word-break: break-all;
+        }
+        .progress-indicator {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        /* 选项按钮 (ABCD) */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+        }
+        .option-btn {
+            padding: 15px 12px;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--border);
+            background: var(--option-bg);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+            color: var(--text);
+            letter-spacing: 0.02em;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .option-btn:active {
+            background: var(--option-selected);
+            border-color: var(--primary);
+            transform: scale(0.95);
+            box-shadow: 0 2px 10px rgba(74, 111, 165, 0.2);
+        }
+        .option-btn .opt-label {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 13px;
+        }
+
+        /* 数字键盘 */
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+            max-width: 360px;
+            margin: 0 auto;
+        }
+        .numpad .key {
+            height: 50px;
+            border-radius: 25px;
+            border: 2px solid var(--border);
+            background: var(--key-bg);
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.12s;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+        }
+        .numpad .key:active {
+            background: var(--key-active);
+            transform: scale(0.9);
+            border-color: #c0b8a8;
+        }
+        .numpad .key.key-del {
+            font-size: 14px;
+            color: #888;
+            font-weight: 500;
+        }
+        .numpad .key.key-clear {
+            font-size: 13px;
+            color: #c77d7d;
+            font-weight: 600;
+            background: #fef5f5;
+            border-color: #f0d0d0;
+        }
+        .numpad .key.key-confirm {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 0.03em;
+            box-shadow: 0 3px 10px rgba(74, 111, 165, 0.25);
+        }
+        .numpad .key.key-confirm:active {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            box-shadow: 0 1px 5px rgba(58, 90, 140, 0.4);
+        }
+        .numpad .key.key-dot {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        /* 结果页面 */
+        .result-summary {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px 16px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .result-summary .big-stat {
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .result-summary .stat-label {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+        .result-stats-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+        .result-stat-item {
+            background: #fafaf8;
+            border-radius: 12px;
+            padding: 14px 18px;
+            text-align: center;
+            flex: 1;
+            border: 1px solid var(--border);
+        }
+        .result-stat-item .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .result-stat-item .stat-label {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+
+        /* 题目回顾列表 */
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .review-item {
+            background: var(--card);
+            border-radius: var(--radius-sm);
+            padding: 13px 14px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+        .review-item:active {
+            background: #f9f7f3;
+            border-color: #c0b8a8;
+        }
+        .review-item .r-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #f0ece6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .review-item.wrong .r-num {
+            background: #fce4e4;
+            color: var(--danger);
+        }
+        .review-item.correct .r-num {
+            background: #d4edda;
+            color: var(--success);
+        }
+        .review-item .r-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .review-item .r-answer-row {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 2px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .review-item .r-answer-row .wrong-answer {
+            color: var(--danger);
+            font-weight: 700;
+        }
+        .review-item .r-answer-row .right-answer {
+            color: var(--success);
+            font-weight: 600;
+        }
+        .review-item .r-time {
+            font-size: 11px;
+            color: #999;
+            flex-shrink: 0;
+            font-family: var(--font-mono);
+        }
+
+        /* 回顾弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.2s;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .modal-content {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 20px 16px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .modal-content .q-review {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .modal-content .answer-review {
+            font-size: 15px;
+            margin: 4px 0;
+        }
+        .modal-close-btn {
+            margin-top: 14px;
+            padding: 10px 30px;
+            border-radius: 20px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 0.03em;
+        }
+        .modal-close-btn:active {
+            background: var(--primary-dark);
+            transform: scale(0.94);
+        }
+
+        /* 隐藏 */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+        }
+
+        /* 过渡动画 */
+        .fade-slide-in {
+            animation: fadeSlideIn 0.25s ease-out;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="appContainer">
+        <!-- 导航栏 -->
+        <div class="nav-bar" id="navBar">
+            <button class="back-btn hidden" id="backBtn" title="返回">←</button>
+            <span class="title" id="navTitle">行测速算训练</span>
+            <span class="timer-badge hidden" id="timerBadge">⏱ 0s</span>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content" id="mainContent">
+            <!-- 首页由JS动态渲染 -->
+        </div>
+    </div>
+
+    <!-- 回顾弹窗 -->
+    <div class="modal-overlay hidden" id="reviewModal">
+        <div class="modal-content" id="reviewModalContent"></div>
+    </div>
+
+    <script>
+        (function() {
+            // ============ DOM 引用 ============
+            const mainContent = document.getElementById('mainContent');
+            const navTitle = document.getElementById('navTitle');
+            const backBtn = document.getElementById('backBtn');
+            const timerBadge = document.getElementById('timerBadge');
+            const reviewModal = document.getElementById('reviewModal');
+            const reviewModalContent = document.getElementById('reviewModalContent');
+
+            // ============ 全局状态 ============
+            let currentModule = null; // 'baifenghua' | 'pingfang' | 'beishu' | 'zengsu'
+            let currentView = 'home'; // 'home' | 'settings' | 'quiz' | 'result'
+            let quizQuestions = [];
+            let quizAnswers = []; // { userAnswer, correctAnswer, timeSeconds, questionText, isCorrect }
+            let currentQuestionIndex = 0;
+            let questionStartTime = null;
+            let quizTimerInterval = null;
+            let quizStartTime = null;
+            let totalQuestionCount = 0;
+            let isReviewMode = false; // 回顾模式
+            let reviewTargetIndex = -1;
+
+            // ============ 题库 ============
+            // 百化分题库
+            const baifenghuaPool = [
+                { frac: '1/2', fracDisplay: '1/2', pct: '50', pctDisplay: '50%', denominator: 2 },
+                { frac: '1/2.4', fracDisplay: '1/2.4', pct: '42', pctDisplay: '42%', denominator: 2.4 },
+                { frac: '1/2.7', fracDisplay: '1/2.7', pct: '37', pctDisplay: '37%', denominator: 2.7 },
+                { frac: '1/3', fracDisplay: '1/3', pct: '33.3', pctDisplay: '33.3%', denominator: 3 },
+                { frac: '1/3.5', fracDisplay: '1/3.5', pct: '28.6', pctDisplay: '28.6%', denominator: 3.5 },
+                { frac: '1/4', fracDisplay: '1/4', pct: '25', pctDisplay: '25%', denominator: 4 },
+                { frac: '1/4.5', fracDisplay: '1/4.5', pct: '22.2', pctDisplay: '22.2%', denominator: 4.5 },
+                { frac: '1/5', fracDisplay: '1/5', pct: '20', pctDisplay: '20%', denominator: 5 },
+                { frac: '1/5.3', fracDisplay: '1/5.3', pct: '19', pctDisplay: '19%', denominator: 5.3 },
+                { frac: '1/5.6', fracDisplay: '1/5.6', pct: '18', pctDisplay: '18%', denominator: 5.6 },
+                { frac: '1/5.9', fracDisplay: '1/5.9', pct: '17', pctDisplay: '17%', denominator: 5.9 },
+                { frac: '1/6', fracDisplay: '1/6', pct: '16.7', pctDisplay: '16.7%', denominator: 6 },
+                { frac: '1/6.7', fracDisplay: '1/6.7', pct: '15', pctDisplay: '15%', denominator: 6.7 },
+                { frac: '1/7', fracDisplay: '1/7', pct: '14.3', pctDisplay: '14.3%', denominator: 7 },
+                { frac: '1/7.7', fracDisplay: '1/7.7', pct: '13', pctDisplay: '13%', denominator: 7.7 },
+                { frac: '1/8', fracDisplay: '1/8', pct: '12.5', pctDisplay: '12.5%', denominator: 8 },
+                { frac: '1/9', fracDisplay: '1/9', pct: '11.1', pctDisplay: '11.1%', denominator: 9 },
+                { frac: '1/10', fracDisplay: '1/10', pct: '10', pctDisplay: '10%', denominator: 10 },
+                { frac: '1/9.5', fracDisplay: '1/9.5', pct: '10.5', pctDisplay: '10.5%', denominator: 9.5 },
+                { frac: '1/10.5', fracDisplay: '1/10.5', pct: '9.5', pctDisplay: '9.5%', denominator: 10.5 },
+                { frac: '1/11', fracDisplay: '1/11', pct: '9.1', pctDisplay: '9.1%', denominator: 11 },
+                { frac: '1/12', fracDisplay: '1/12', pct: '8.3', pctDisplay: '8.3%', denominator: 12 },
+                { frac: '1/12.5', fracDisplay: '1/12.5', pct: '8', pctDisplay: '8%', denominator: 12.5 },
+                { frac: '1/13', fracDisplay: '1/13', pct: '7.7', pctDisplay: '7.7%', denominator: 13 },
+                { frac: '1/14', fracDisplay: '1/14', pct: '7.1', pctDisplay: '7.1%', denominator: 14 },
+                { frac: '1/15', fracDisplay: '1/15', pct: '7.7', pctDisplay: '7.7%', denominator: 15 },
+                { frac: '1/16', fracDisplay: '1/16', pct: '6.25', pctDisplay: '6.25%', denominator: 16 },
+                { frac: '1/16.5', fracDisplay: '1/16.5', pct: '6', pctDisplay: '6%', denominator: 16.5 },
+                { frac: '1/17', fracDisplay: '1/17', pct: '5.9', pctDisplay: '5.9%', denominator: 17 },
+                { frac: '1/18', fracDisplay: '1/18', pct: '5.6', pctDisplay: '5.6%', denominator: 18 },
+                { frac: '1/19', fracDisplay: '1/19', pct: '5.3', pctDisplay: '5.3%', denominator: 19 },
+            ];
+
+            // 建立百分数到分母的映射（处理重复情况如7.7%对应13和15）
+            const pctToDenominators = {};
+            baifenghuaPool.forEach(item => {
+                if (!pctToDenominators[item.pct]) pctToDenominators[item.pct] = [];
+                pctToDenominators[item.pct].push(item.denominator);
+            });
+
+            // 平方计算题库 11-32
+            const pingfangPool = [];
+            for (let n = 11; n <= 32; n++) {
+                pingfangPool.push({ a: n, b: n, result: n * n, display: `${n}×${n}` });
+            }
+
+            // ============ 工具函数 ============
+            function shuffle(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            function randInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+
+            function randFloat(min, max, decimals = 2) {
+                const val = Math.random() * (max - min) + min;
+                return parseFloat(val.toFixed(decimals));
+            }
+
+            function formatNumber(num) {
+                // 如果是整数就不显示小数点
+                if (Number.isInteger(num)) return num.toString();
+                // 保留最多两位小数，去除尾部多余的0
+                let s = num.toFixed(2);
+                s = s.replace(/\.?0+$/, '');
+                return s;
+            }
+
+            function roundToTwo(num) {
+                return Math.round(num * 100) / 100;
+            }
+
+            // ============ 导航 ============
+            function navigateTo(view, data = {}) {
+                currentView = view;
+                updateNavBar();
+                renderView(data);
+            }
+
+            function updateNavBar() {
+                if (currentView === 'home') {
+                    backBtn.classList.add('hidden');
+                    navTitle.textContent = '行测速算训练';
+                    timerBadge.classList.add('hidden');
+                } else if (currentView === 'settings') {
+                    backBtn.classList.remove('hidden');
+                    const names = { baifenghua: '百化分速记', pingfang: '平方计算', beishu: '倍数判断',
+                    zengsu: '增速比较' };
+                    navTitle.textContent = names[currentModule] || '设置';
+                    timerBadge.classList.add('hidden');
+                } else if (currentView === 'quiz') {
+                    backBtn.classList.add('hidden');
+                    const names = { baifenghua: '百化分速记', pingfang: '平方计算', beishu: '倍数判断',
+                    zengsu: '增速比较' };
+                    navTitle.textContent = names[currentModule] || '作答中';
+                    timerBadge.classList.remove('hidden');
+                } else if (currentView === 'result') {
+                    backBtn.classList.remove('hidden');
+                    navTitle.textContent = '作答结果';
+                    timerBadge.classList.add('hidden');
+                }
+            }
+
+            backBtn.addEventListener('click', () => {
+                if (currentView === 'settings') {
+                    navigateTo('home');
+                } else if (currentView === 'result') {
+                    // 返回首页
+                    stopQuizTimer();
+                    currentModule = null;
+                    quizQuestions = [];
+                    quizAnswers = [];
+                    currentQuestionIndex = 0;
+                    navigateTo('home');
+                }
+            });
+
+            // 关闭回顾弹窗
+            reviewModal.addEventListener('click', function(e) {
+                if (e.target === reviewModal) {
+                    reviewModal.classList.add('hidden');
+                    isReviewMode = false;
+                }
+            });
+
+            // ============ 渲染 ============
+            function renderView(data) {
+                mainContent.innerHTML = '';
+                mainContent.classList.add('fade-slide-in');
+                setTimeout(() => mainContent.classList.remove('fade-slide-in'), 260);
+
+                switch (currentView) {
+                    case 'home':
+                        renderHome();
+                        break;
+                    case 'settings':
+                        renderSettings();
+                        break;
+                    case 'quiz':
+                        renderQuiz();
+                        break;
+                    case 'result':
+                        renderResult();
+                        break;
+                }
+            }
+
+            function renderHome() {
+                currentModule = null;
+                const html = `
+                    <div style="text-align:center;padding:4px 0 2px;">
+                        <h2 style="font-size:20px;font-weight:700;color:var(--text);margin:0;">选择训练模块</h2>
+                        <p style="font-size:13px;color:var(--text-light);margin:4px 0 0;">针对性提升速算能力</p>
+                    </div>
+                    <div class="home-grid">
+                        <div class="module-card card-1" data-module="baifenghua">
+                            <span class="icon">📊</span>
+                            <div class="card-title">百化分速记</div>
+                            <div class="card-subtitle">分数⇄百分数互转</div>
+                        </div>
+                        <div class="module-card card-2" data-module="pingfang">
+                            <span class="icon">🔢</span>
+                            <div class="card-title">平方计算</div>
+                            <div class="card-subtitle">11²–32² 速算</div>
+                        </div>
+                        <div class="module-card card-3" data-module="beishu">
+                            <span class="icon">📐</span>
+                            <div class="card-title">倍数判断</div>
+                            <div class="card-subtitle">两数倍数精确计算</div>
+                        </div>
+                        <div class="module-card card-4" data-module="zengsu">
+                            <span class="icon">📈</span>
+                            <div class="card-title">增速比较</div>
+                            <div class="card-subtitle">基期现期增速对比</div>
+                        </div>
+                    </div>
+                `;
+                mainContent.innerHTML = html;
+
+                // 绑定点击事件
+                mainContent.querySelectorAll('.module-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const module = card.dataset.module;
+                        currentModule = module;
+                        navigateTo('settings');
+                    });
+                });
+            }
+
+            function renderSettings() {
+                const names = { baifenghua: '百化分速记', pingfang: '平方计算', beishu: '倍数判断', zengsu: '增速比较' };
+                const moduleName = names[currentModule] || '未知模块';
+                const poolSizes = {
+                    baifenghua: baifenghuaPool.length,
+                    pingfang: pingfangPool.length,
+                    beishu: 999,
+                    zengsu: 999
+                };
+                const poolSize = poolSizes[currentModule] || 30;
+                const presetCounts = [5, 10, 15, 20, 25, 30];
+
+                const html = `
+                    <div class="settings-panel">
+                        <h3>📋 ${moduleName}</h3>
+                        <p style="font-size:13px;color:var(--text-light);margin-bottom:14px;">题库总量：约${poolSize}题 | 请选择题量</p>
+                        <div class="count-selector" id="countSelector">
+                            ${presetCounts.map(c => `<button class="count-btn" data-count="${c}">${c}</button>`).join('')}
+                            <button class="count-btn custom-btn" data-count="custom">自定义</button>
+                        </div>
+                        <div class="custom-count-row hidden" id="customCountRow">
+                            <input type="number" class="custom-count-input" id="customCountInput" value="8" min="1" max="99" inputmode="numeric">
+                            <span style="font-size:14px;color:var(--text-light);">题</span>
+                        </div>
+                        <button class="start-btn" id="startQuizBtn">开始作答</button>
+                    </div>
+                `;
+                mainContent.innerHTML = html;
+
+                let selectedCount = 10;
+                const countBtns = mainContent.querySelectorAll('.count-btn');
+                const customCountRow = document.getElementById('customCountRow');
+                const customCountInput = document.getElementById('customCountInput');
+                const startBtn = document.getElementById('startQuizBtn');
+
+                // 默认选中10
+                countBtns.forEach(b => {
+                    if (b.dataset.count === '10') b.classList.add('selected');
+                });
+
+                countBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        countBtns.forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        if (btn.dataset.count === 'custom') {
+                            customCountRow.classList.remove('hidden');
+                            selectedCount = parseInt(customCountInput.value) || 8;
+                        } else {
+                            customCountRow.classList.add('hidden');
+                            selectedCount = parseInt(btn.dataset.count);
+                        }
+                    });
+                });
+
+                customCountInput.addEventListener('input', () => {
+                    let val = parseInt(customCountInput.value);
+                    if (isNaN(val) || val < 1) val = 1;
+                    if (val > 99) val = 99;
+                    selectedCount = val;
+                });
+
+                startBtn.addEventListener('click', () => {
+                    let finalCount = selectedCount;
+                    const selBtn = mainContent.querySelector('.count-btn.selected');
+                    if (selBtn && selBtn.dataset.count === 'custom') {
+                        finalCount = parseInt(customCountInput.value) || 8;
+                        if (finalCount < 1) finalCount = 1;
+                        if (finalCount > 99) finalCount = 99;
+                    }
+                    if (!finalCount || finalCount < 1) finalCount = 10;
+                    totalQuestionCount = finalCount;
+                    generateQuizQuestions(finalCount);
+                    quizAnswers = [];
+                    currentQuestionIndex = 0;
+                    isReviewMode = false;
+                    reviewTargetIndex = -1;
+                    quizStartTime = Date.now();
+                    navigateTo('quiz');
+                });
+            }
+
+            // ============ 生成题目 ============
+            function generateQuizQuestions(count) {
+                quizQuestions = [];
+                if (currentModule === 'baifenghua') {
+                    const pool = shuffle(baifenghuaPool);
+                    for (let i = 0; i < count; i++) {
+                        const item = pool[i % pool.length];
+                        const showFraction = Math.random() < 0.5; // true=显示分数，false=显示百分数
+                        if (showFraction) {
+                            quizQuestions.push({
+                                type: 'baifenghua',
+                                display: `${item.fracDisplay} = ___%`,
+                                correctAnswer: item.pct,
+                                questionText: `${item.fracDisplay} = ___%`,
+                                itemData: item,
+                                direction: 'frac-to-pct',
+                            });
+                        } else {
+                            quizQuestions.push({
+                                type: 'baifenghua',
+                                display: `${item.pctDisplay} = 1/___`,
+                                correctAnswer: formatNumber(item.denominator),
+                                questionText: `${item.pctDisplay} = 1/___`,
+                                itemData: item,
+                                direction: 'pct-to-frac',
+                                // 对于7.7%这种对应多个分母的，接受任一个
+                                acceptableAnswers: pctToDenominators[item.pct] ? pctToDenominators[
+                                    item.pct].map(d => formatNumber(d)) : [formatNumber(item
+                                    .denominator)],
+                            });
+                        }
+                    }
+                } else if (currentModule === 'pingfang') {
+                    const pool = shuffle(pingfangPool);
+                    for (let i = 0; i < count; i++) {
+                        const item = pool[i % pool.length];
+                        quizQuestions.push({
+                            type: 'pingfang',
+                            display: `${item.display} = ___`,
+                            correctAnswer: item.result.toString(),
+                            questionText: `${item.display} = ___`,
+                            itemData: item,
+                        });
+                    }
+                } else if (currentModule === 'beishu') {
+                    for (let i = 0; i < count; i++) {
+                        const q = generateBeishuQuestion();
+                        quizQuestions.push(q);
+                    }
+                } else if (currentModule === 'zengsu') {
+                    for (let i = 0; i < count; i++) {
+                        const q = generateZengsuQuestion();
+                        quizQuestions.push(q);
+                    }
+                }
+            }
+
+            function generateBeishuQuestion() {
+                // 生成两个正数，前>后，六位数内，最多两位小数
+                let larger, smaller;
+                // 确保倍数在合理范围（1.01到999之间）
+                const targetRatio = randFloat(1.5, 80, 2);
+                smaller = randFloat(1, 9999, 2);
+                larger = roundToTwo(smaller * targetRatio);
+                // 确保larger > smaller且都在六位数内
+                if (larger <= smaller) larger = roundToTwo(smaller * 1.5);
+                if (larger > 999999) {
+                    larger = randFloat(50000, 999999, 2);
+                    smaller = roundToTwo(larger / targetRatio);
+                    if (smaller >= larger) smaller = roundToTwo(larger / 2);
+                }
+                if (smaller < 0.01) smaller = 0.01;
+                larger = roundToTwo(larger);
+                smaller = roundToTwo(smaller);
+                if (larger <= smaller) larger = roundToTwo(smaller * 1.5);
+
+                const exactRatio = larger / smaller;
+                const correctAnswer = roundToTwo(exactRatio);
+                const correctStr = correctAnswer.toFixed(2);
+
+                // 生成干扰选项
+                const distractors = new Set();
+                distractors.add(correctStr);
+                const offsets = [0.15, -0.12, 0.23, -0.2, 0.31, -0.28, 0.41, -0.35, 0.5, -0.45, 0.6, -0.55, 0.7, -0.65,
+                    0.8, -0.75
+                ];
+                const shuffledOffsets = shuffle(offsets);
+                for (const off of shuffledOffsets) {
+                    if (distractors.size >= 4) break;
+                    let d = roundToTwo(correctAnswer + off);
+                    if (d <= 0.01) d = roundToTwo(correctAnswer + Math.abs(off) + 0.1);
+                    if (d !== correctAnswer && d > 0) {
+                        distractors.add(d.toFixed(2));
+                    }
+                }
+                // 如果还不够4个
+                let fallback = 0.08;
+                while (distractors.size < 4) {
+                    let d = roundToTwo(correctAnswer + fallback);
+                    if (d > 0 && d !== correctAnswer) distractors.add(d.toFixed(2));
+                    fallback += 0.07;
+                    if (fallback > 2) break;
+                }
+                const optionsArr = [...distractors].slice(0, 4);
+                const shuffledOptions = shuffle(optionsArr);
+                const correctIndex = shuffledOptions.indexOf(correctStr);
+                const labels = ['A', 'B', 'C', 'D'];
+
+                const displayLarger = formatNumber(larger);
+                const displaySmaller = formatNumber(smaller);
+
+                return {
+                    type: 'beishu',
+                    display: `${displayLarger} 是 ${displaySmaller} 的多少倍？`,
+                    questionText: `${displayLarger} 是 ${displaySmaller} 的多少倍？`,
+                    correctAnswer: correctStr,
+                    options: shuffledOptions.map((opt, idx) => ({ label: labels[idx], value: opt })),
+                    correctLabel: labels[correctIndex],
+                    correctIndex: correctIndex,
+                };
+            }
+
+            function generateZengsuQuestion() {
+                const groups = [];
+                const growthRates = [];
+                for (let i = 0; i < 4; i++) {
+                    const base = randFloat(10, 9999, 2);
+                    // 随机增速在-30%到+150%之间
+                    const rate = randFloat(-0.3, 1.5, 4);
+                    const current = roundToTwo(base * (1 + rate));
+                    const actualRate = (current - base) / base;
+                    groups.push({
+                        base: base,
+                        current: current,
+                        rate: actualRate,
+                        baseDisplay: formatNumber(base),
+                        currentDisplay: formatNumber(current),
+                    });
+                    growthRates.push({ index: i, rate: actualRate });
+                }
+                // 确保有一个明显最大
+                growthRates.sort((a, b) => b.rate - a.rate);
+                // 如果最大和第二大太接近，调整
+                if (growthRates.length >= 2 && Math.abs(growthRates[0].rate - growthRates[1].rate) < 0.005) {
+                    const idx = growthRates[0].index;
+                    groups[idx].current = roundToTwo(groups[idx].base * (groups[idx].rate + 0.15 + Math.random() *
+                        0.3));
+                    groups[idx].rate = (groups[idx].current - groups[idx].base) / groups[idx].base;
+                    groups[idx].currentDisplay = formatNumber(groups[idx].current);
+                }
+                // 重新排序找最大
+                let maxIdx = 0;
+                let maxRate = -Infinity;
+                groups.forEach((g, i) => {
+                    if (g.rate > maxRate) {
+                        maxRate = g.rate;
+                        maxIdx = i;
+                    }
+                });
+
+                const labels = ['A', 'B', 'C', 'D'];
+                const groupLabels = ['第一组', '第二组', '第三组', '第四组'];
+
+                let displayText = '以下四组，哪组增速最大？\n';
+                groups.forEach((g, i) => {
+                    displayText +=
+                        `${groupLabels[i]}：基期 ${g.baseDisplay}　现期 ${g.currentDisplay}`;
+                    if (i < 3) displayText += '\n';
+                });
+
+                // 生成选项
+                const options = labels.map((label, i) => ({
+                    label: label,
+                    value: groupLabels[i],
+                    groupIndex: i,
+                }));
+
+                return {
+                    type: 'zengsu',
+                    display: displayText,
+                    questionText: displayText,
+                    correctAnswer: groupLabels[maxIdx],
+                    correctLabel: labels[maxIdx],
+                    correctIndex: maxIdx,
+                    options: options,
+                    groups: groups,
+                };
+            }
+
+            // ============ 渲染答题界面 ============
+            function renderQuiz() {
+                if (currentQuestionIndex >= quizQuestions.length) {
+                    // 全部完成
+                    stopQuizTimer();
+                    navigateTo('result');
+                    return;
+                }
+
+                const q = quizQuestions[currentQuestionIndex];
+                const progressText = `第 ${currentQuestionIndex + 1} / ${quizQuestions.length} 题`;
+                const needsNumpad = (q.type === 'baifenghua' || q.type === 'pingfang');
+                const needsOptions = (q.type === 'beishu' || q.type === 'zengsu');
+
+                // 重置题目开始时间
+                questionStartTime = Date.now();
+                startQuizTimer();
+
+                let displayHtml = q.display;
+                // 对于百化分和平方计算，高亮空白处
+                if (needsNumpad) {
+                    displayHtml = q.display.replace('___', '<span class="highlight">?</span>');
+                }
+                // 对于增速比较，换行处理
+                if (q.type === 'zengsu') {
+                    displayHtml = q.display.replace(/\n/g, '<br>');
+                }
+
+                let bottomHtml = '';
+                if (needsNumpad) {
+                    bottomHtml = `
+                        <div class="answer-display" id="answerDisplay"></div>
+                        <div class="numpad" id="numpad">
+                            <button class="key" data-key="1">1</button>
+                            <button class="key" data-key="2">2</button>
+                            <button class="key" data-key="3">3</button>
+                            <button class="key key-del" data-key="del">⌫</button>
+                            <button class="key" data-key="4">4</button>
+                            <button class="key" data-key="5">5</button>
+                            <button class="key" data-key="6">6</button>
+                            <button class="key key-clear" data-key="clear">清空</button>
+                            <button class="key" data-key="7">7</button>
+                            <button class="key" data-key="8">8</button>
+                            <button class="key" data-key="9">9</button>
+                            <button class="key key-confirm" data-key="confirm">确认</button>
+                            <button class="key key-dot" data-key=".">.</button>
+                            <button class="key" data-key="0">0</button>
+                            <button class="key key-confirm" data-key="confirm2" style="visibility:hidden;"></button>
+                            <button class="key key-confirm" data-key="confirm3">确认</button>
+                        </div>
+                    `;
+                } else if (needsOptions) {
+                    bottomHtml = `
+                        <div class="options-grid" id="optionsGrid">
+                            ${q.options.map(opt => `
+                                <button class="option-btn" data-label="${opt.label}" data-value="${opt.value}">
+                                    <span class="opt-label">${opt.label}.</span> ${opt.value}
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                const html = `
+                    <div class="question-area">
+                        <span class="question-label">${progressText}</span>
+                        <div class="question-text">${displayHtml}</div>
+                    </div>
+                    ${bottomHtml}
+                `;
+                mainContent.innerHTML = html;
+
+                // 绑定数字键盘
+                if (needsNumpad) {
+                    let currentInput = '';
+                    const answerDisplay = document.getElementById('answerDisplay');
+                    const numpad = document.getElementById('numpad');
+
+                    function updateDisplay() {
+                        answerDisplay.textContent = currentInput || '';
+                    }
+
+                    numpad.querySelectorAll('.key').forEach(key => {
+                        key.addEventListener('click', () => {
+                            const k = key.dataset.key;
+                            if (k === 'del') {
+                                currentInput = currentInput.slice(0, -1);
+                                updateDisplay();
+                            } else if (k === 'clear') {
+                                currentInput = '';
+                                updateDisplay();
+                            } else if (k === 'confirm' || k === 'confirm2' || k === 'confirm3') {
+                                // 提交答案
+                                submitAnswer(currentInput.trim());
+                            } else if (k === '.') {
+                                if (!currentInput.includes('.') && currentInput.length > 0) {
+                                    currentInput += '.';
+                                    updateDisplay();
+                                } else if (currentInput === '') {
+                                    currentInput = '0.';
+                                    updateDisplay();
+                                }
+                            } else {
+                                // 数字键
+                                if (currentInput.length < 12) {
+                                    currentInput += k;
+                                    updateDisplay();
+                                }
+                            }
+                        });
+                    });
+                }
+
+                // 绑定选项按钮
+                if (needsOptions) {
+                    const optionsGrid = document.getElementById('optionsGrid');
+                    optionsGrid.querySelectorAll('.option-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const value = btn.dataset.value;
+                            const label = btn.dataset.label;
+                            submitAnswer(value, label);
+                        });
+                    });
+                }
+            }
+
+            function submitAnswer(userAnswer, optionLabel = null) {
+                const q = quizQuestions[currentQuestionIndex];
+                const timeSeconds = Math.round((Date.now() - questionStartTime) / 1000);
+                if (timeSeconds < 0) timeSeconds = 0;
+
+                let isCorrect = false;
+                let correctAnswer = q.correctAnswer;
+
+                if (q.type === 'baifenghua') {
+                    // 对于百化分，比较用户输入与正确答案
+                    const userTrimmed = userAnswer.replace(/\s+/g, '');
+                    if (q.direction === 'pct-to-frac' && q.acceptableAnswers) {
+                        // 接受多个可能答案
+                        isCorrect = q.acceptableAnswers.some(a => {
+                            const aStr = a.replace(/\s+/g, '');
+                            return userTrimmed === aStr || Math.abs(parseFloat(userTrimmed) - parseFloat(
+                                aStr)) < 0.001;
+                        });
+                    } else {
+                        const correctTrimmed = correctAnswer.replace(/\s+/g, '');
+                        isCorrect = (userTrimmed === correctTrimmed) ||
+                            (Math.abs(parseFloat(userTrimmed) - parseFloat(correctTrimmed)) < 0.001);
+                    }
+                } else if (q.type === 'pingfang') {
+                    const userTrimmed = userAnswer.replace(/\s+/g, '');
+                    const correctTrimmed = correctAnswer.replace(/\s+/g, '');
+                    isCorrect = (userTrimmed === correctTrimmed);
+                } else if (q.type === 'beishu') {
+                    const userTrimmed = userAnswer.replace(/\s+/g, '');
+                    const correctTrimmed = correctAnswer.replace(/\s+/g, '');
+                    isCorrect = (userTrimmed === correctTrimmed) ||
+                        (Math.abs(parseFloat(userTrimmed) - parseFloat(correctTrimmed)) < 0.005);
+                } else if (q.type === 'zengsu') {
+                    isCorrect = (userAnswer === correctAnswer);
+                }
+
+                // 记录答案
+                quizAnswers.push({
+                    userAnswer: userAnswer,
+                    correctAnswer: correctAnswer,
+                    timeSeconds: timeSeconds,
+                    questionText: q.questionText || q.display,
+                    isCorrect: isCorrect,
+                    type: q.type,
+                    questionData: q,
+                    optionLabel: optionLabel,
+                });
+
+                // 跳转下一题
+                currentQuestionIndex++;
+                if (currentQuestionIndex >= quizQuestions.length) {
+                    stopQuizTimer();
+                    navigateTo('result');
+                } else {
+                    questionStartTime = Date.now();
+                    renderQuiz();
+                }
+            }
+
+            // ============ 计时器 ============
+            function startQuizTimer() {
+                stopQuizTimer();
+                updateTimerDisplay();
+                quizTimerInterval = setInterval(() => {
+                    updateTimerDisplay();
+                }, 1000);
+            }
+
+            function stopQuizTimer() {
+                if (quizTimerInterval) {
+                    clearInterval(quizTimerInterval);
+                    quizTimerInterval = null;
+                }
+            }
+
+            function updateTimerDisplay() {
+                if (questionStartTime && currentView === 'quiz') {
+                    const elapsed = Math.round((Date.now() - questionStartTime) / 1000);
+                    timerBadge.textContent = `⏱ ${elapsed}s`;
+                    timerBadge.classList.remove('hidden');
+                } else if (currentView === 'quiz') {
+                    timerBadge.textContent = `⏱ 0s`;
+                    timerBadge.classList.remove('hidden');
+                } else {
+                    timerBadge.classList.add('hidden');
+                }
+            }
+
+            // ============ 结果页面 ============
+            function renderResult() {
+                stopQuizTimer();
+                timerBadge.classList.add('hidden');
+                const totalQuestions = quizAnswers.length;
+                const correctCount = quizAnswers.filter(a => a.isCorrect).length;
+                const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+                const totalTime = quizAnswers.reduce((sum, a) => sum + a.timeSeconds, 0);
+                const avgTime = totalQuestions > 0 ? (totalTime / totalQuestions).toFixed(1) : '0';
+
+                const accuracyColor = accuracy >= 80 ? 'var(--success)' : accuracy >= 60 ? 'var(--gold)' :
+                    'var(--danger)';
+
+                let html = `
+                    <div class="result-summary">
+                        <div class="big-stat" style="color:${accuracyColor};">${accuracy}%</div>
+                        <div class="stat-label">正确率</div>
+                        <div class="result-stats-row">
+                            <div class="result-stat-item">
+                                <div class="stat-value">${correctCount}/${totalQuestions}</div>
+                                <div class="stat-label">正确题数</div>
+                            </div>
+                            <div class="result-stat-item">
+                                <div class="stat-value">${totalTime}s</div>
+                                <div class="stat-label">总用时</div>
+                            </div>
+                            <div class="result-stat-item">
+                                <div class="stat-value">${avgTime}s</div>
+                                <div class="stat-label">平均每题</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="font-size:14px;font-weight:600;color:var(--text);margin-top:4px;">📝 答题详情（点击题号可回顾）</div>
+                    <div class="review-list" id="reviewList">
+                        ${quizAnswers.map((a, i) => {
+                            const isCorrect = a.isCorrect;
+                            const rowClass = isCorrect ? 'correct' : 'wrong';
+                            const userAnsDisplay = isCorrect ? a.userAnswer : `<span class="wrong-answer">${a.userAnswer || '（未作答）'}</span>`;
+                            const shortQ = a.questionText.length > 35 ? a.questionText.substring(0, 32) + '...' : a.questionText;
+                            return `
+                                <div class="review-item ${rowClass}" data-index="${i}">
+                                    <div class="r-num">${i + 1}</div>
+                                    <div class="r-info">
+                                        <div style="font-size:13px;color:var(--text);">${escapeHtml(shortQ)}</div>
+                                        <div class="r-answer-row">
+                                            <span>你的答案：${userAnsDisplay}</span>
+                                            <span>正确答案：<span class="right-answer">${a.correctAnswer}</span></span>
+                                        </div>
+                                    </div>
+                                    <div class="r-time">${a.timeSeconds}s</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <button class="start-btn" id="backHomeBtn" style="margin:8px auto;display:block;">返回首页</button>
+                `;
+                mainContent.innerHTML = html;
+
+                // 绑定回顾点击
+                document.getElementById('reviewList').querySelectorAll('.review-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const idx = parseInt(item.dataset.index);
+                        openReviewModal(idx);
+                    });
+                });
+
+                document.getElementById('backHomeBtn').addEventListener('click', () => {
+                    currentModule = null;
+                    quizQuestions = [];
+                    quizAnswers = [];
+                    currentQuestionIndex = 0;
+                    stopQuizTimer();
+                    navigateTo('home');
+                });
+            }
+
+            function openReviewModal(index) {
+                if (index < 0 || index >= quizAnswers.length) return;
+                const a = quizAnswers[index];
+                const q = a.questionData;
+                const isCorrect = a.isCorrect;
+                const userAnswerColor = isCorrect ? 'var(--success)' : 'var(--danger)';
+
+                let questionDisplay = a.questionText.replace(/\n/g, '<br>');
+                // 高亮空白处
+                questionDisplay = questionDisplay.replace('___', '<span style="color:var(--accent);border-bottom:2px dashed var(--accent);">___</span>');
+
+                let extraInfo = '';
+                if (q.type === 'zengsu' && q.groups) {
+                    extraInfo = '<div style="font-size:12px;color:var(--text-light);margin-top:6px;">各组增速：' +
+                        q.groups.map((g, i) => {
+                            const ratePct = (g.rate * 100).toFixed(2);
+                            return `第${['一','二','三','四'][i]}组 ${ratePct}%`;
+                        }).join(' | ') + '</div>';
+                }
+
+                reviewModalContent.innerHTML = `
+                    <div style="font-size:13px;color:var(--text-light);">第 ${index + 1} 题 · 用时 ${a.timeSeconds}s</div>
+                    <div class="q-review" style="margin-top:8px;">${questionDisplay}</div>
+                    ${extraInfo}
+                    <div class="answer-review" style="margin-top:10px;">
+                        <span>你的答案：</span>
+                        <span style="font-weight:700;color:${userAnswerColor};">${a.userAnswer || '（未作答）'}</span>
+                    </div>
+                    <div class="answer-review">
+                        <span>正确答案：</span>
+                        <span style="font-weight:700;color:var(--success);">${a.correctAnswer}</span>
+                    </div>
+                    <div style="font-size:13px;margin-top:4px;color:${isCorrect ? 'var(--success)' : 'var(--danger)'};font-weight:600;">
+                        ${isCorrect ? '✅ 回答正确' : '❌ 回答错误'}
+                    </div>
+                    <button class="modal-close-btn" id="modalCloseBtn">关闭</button>
+                `;
+                reviewModal.classList.remove('hidden');
+
+                document.getElementById('modalCloseBtn').addEventListener('click', () => {
+                    reviewModal.classList.add('hidden');
+                });
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // ============ 初始渲染 ============
+            navigateTo('home');
+
+            // ============ 页面可见性变化时处理计时器 ============
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && currentView === 'quiz') {
+                    stopQuizTimer();
+                } else if (!document.hidden && currentView === 'quiz' && questionStartTime) {
+                    startQuizTimer();
+                }
+            });
+
+            console.log('✅ 行测速算训练已就绪');
+            console.log('📊 百化分题库：' + baifenghuaPool.length + '条');
+            console.log('🔢 平方计算题库：' + pingfangPool.length + '条 (11²–32²)');
+            console.log('📐 倍数判断：动态生成');
+            console.log('📈 增速比较：动态生成');
+        })();
+    </script>
+</body>
+</html>
